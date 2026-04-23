@@ -30,15 +30,16 @@ Peak day:      2025-11-02 (+312)
 
 ## Features
 
+- **CLI** (`star_history.py`) for text charts, CSV, JSON, or PNG.
+- **Web UI** (`app.py`) — paste a repo URL in the browser, get an interactive
+  Chart.js plot with toggleable window and bucket size.
 - Pulls per-star timestamps from GitHub's `stargazers` API (the
   `application/vnd.github.v3.star+json` media type).
 - **Skips ahead** to the requested window with a binary search over pagination,
   so fetching "last year" on a 100k-star repo is cheap.
-- Outputs **text chart**, **CSV**, or **JSON**.
-- Optional **PNG** chart (requires `matplotlib`).
 - **Day / week / month** bucketing.
-- No third-party dependencies for the default text/CSV/JSON modes — just Python
-  3.10+ stdlib.
+- No third-party dependencies for core features — just Python 3.10+ stdlib.
+  (`matplotlib` is optional, for `--png` output.)
 
 ## Install
 
@@ -68,7 +69,28 @@ export GITHUB_TOKEN=ghp_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 Any classic PAT works (no scopes needed for public repos); a fine-grained token
 only needs **public repositories: read**.
 
-## Usage
+## Web UI
+
+Start the local server:
+
+```bash
+python3 app.py
+```
+
+Open <http://localhost:8000>, paste a repo URL (or `owner/repo`), pick a
+window, and hit **Plot**. The chart page lets you toggle window (30d / 90d /
+6mo / 1yr / all-time) and bucket (day / week / month) without re-navigating.
+
+Environment variables:
+
+- `GITHUB_TOKEN` — strongly recommended (see below).
+- `PORT` — default `8000`.
+- `HOST` — default `127.0.0.1`. Set to `0.0.0.0` to expose on your LAN.
+
+The server also exposes a JSON API at
+`/api/series?repo=<owner/repo>&days=<N>&bucket=<day|week|month>`.
+
+## CLI usage
 
 ```bash
 # Past year, ASCII chart + summary
